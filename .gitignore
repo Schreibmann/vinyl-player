@@ -1,4 +1,5 @@
 node_modules
+.vercel
 dist
 coverage
 playwright-report
@@ -6,3 +7,6 @@ test-results
 .vite
 *.local
 .DS_Store
+
+.vercel
+.env*
