@@ -2,6 +2,7 @@
 
 import { DEFAULT_VINYL_SETTINGS } from "../presets";
 import type { VinylSettings, WorkletInboundMessage } from "../types";
+import { CrackleGenerator } from "./dsp/crackle";
 import { Biquad, dbToGain, onePoleLowpass } from "./dsp/filters";
 import { createPrng, nextSigned } from "./dsp/noise";
 import { readSample } from "./dsp/playback";
@@ -44,13 +45,8 @@ class VinylProcessor extends AudioWorkletProcessor {
   private readonly rumbleR = new Biquad();
 
   private readonly noisePrng = createPrng(0x51f15e);
-  private readonly cracklePrng = createPrng(0xc0ffee);
+  private readonly crackle = new CrackleGenerator(createPrng(0xc0ffee));
   private rms = 0.05;
-  private crackleWait = 0;
-  private crackleEnvL = 0;
-  private crackleEnvR = 0;
-  private crackleDecayL = 0.9;
-  private crackleDecayR = 0.9;
   private hissStateL = 0;
   private hissStateR = 0;
   private rumbleStateL = 0;
@@ -324,39 +320,22 @@ class VinylProcessor extends AudioWorkletProcessor {
     const hissGain = dbToGain(this.settings.surfaceNoiseDb) * programmeLevel;
     const rumbleGain = dbToGain(this.settings.rumbleDb) * programmeLevel;
 
-    this.crackleWait -= 1;
-    if (this.crackleWait <= 0) {
-      const density = Math.max(this.settings.crackleDensity, 0.0001);
-      const sr = this.trackSampleRate || sampleRate;
-      this.crackleWait = Math.max(
-        1,
-        Math.floor((sr / density) * (0.35 + this.cracklePrng())),
-      );
-      const intensity =
-        dbToGain(this.settings.crackleIntensityDb) *
-        programmeLevel *
-        (0.4 + this.cracklePrng());
-      const polarity = this.cracklePrng() > 0.5 ? 1 : -1;
-      this.crackleEnvL = polarity * intensity;
-      this.crackleEnvR =
-        polarity * intensity * (0.65 + this.cracklePrng() * 0.5);
-      const duration = 8 + Math.floor(this.cracklePrng() * 40);
-      this.crackleDecayL = Math.exp(-1 / duration);
-      this.crackleDecayR = Math.exp(
-        -1 / (duration * (0.8 + this.cracklePrng() * 0.4)),
-      );
-    }
-
-    const crackleL = this.crackleEnvL;
-    const crackleR = this.crackleEnvR * 0.85 + this.crackleEnvL * 0.15;
-    this.crackleEnvL *= this.crackleDecayL;
-    this.crackleEnvR *= this.crackleDecayR;
+    const crackle = this.crackle.next(
+      this.settings.crackleDensity,
+      this.settings.crackleIntensityDb,
+      this.trackSampleRate || sampleRate,
+      programmeLevel,
+    );
 
     return {
       left:
-        this.hissStateL * hissGain + this.rumbleStateL * rumbleGain + crackleL,
+        this.hissStateL * hissGain +
+        this.rumbleStateL * rumbleGain +
+        crackle.left,
       right:
-        this.hissStateR * hissGain + this.rumbleStateR * rumbleGain + crackleR,
+        this.hissStateR * hissGain +
+        this.rumbleStateR * rumbleGain +
+        crackle.right,
     };
   }
 }

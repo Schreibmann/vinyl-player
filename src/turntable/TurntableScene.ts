@@ -55,12 +55,12 @@ export class TurntableScene {
     const renderer = new WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
-      alpha: false,
+      alpha: true,
     });
-    renderer.setClearColor(new Color("#14110e"));
+    renderer.setClearColor(new Color("#000000"), 0);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     this.renderer = renderer;
@@ -68,10 +68,10 @@ export class TurntableScene {
     const camera = new PerspectiveCamera(34, 1, 0.1, 40);
     this.camera = camera;
 
-    this.scene.background = new Color("#14110e");
-    this.scene.add(new AmbientLight(0xf0e2cc, 0.16));
-    this.scene.add(new HemisphereLight(0xf4e6d0, 0x1a140f, 0.4));
-    const key = new DirectionalLight(0xffe4be, 1.42);
+    this.scene.background = null;
+    this.scene.add(new AmbientLight(0xf3e0c4, 0.2));
+    this.scene.add(new HemisphereLight(0xf6e4c8, 0x3a2416, 0.46));
+    const key = new DirectionalLight(0xffe0b0, 1.48);
     key.position.set(2.6, 4.8, 2.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -83,7 +83,7 @@ export class TurntableScene {
     key.shadow.camera.bottom = -3.2;
     key.shadow.bias = -0.0004;
     this.scene.add(key);
-    const fill = new DirectionalLight(0xb7c6d4, 0.38);
+    const fill = new DirectionalLight(0xf0d2a4, 0.4);
     fill.position.set(-2.6, 2.4, 1.6);
     this.scene.add(fill);
     const rim = new DirectionalLight(0xffd2a0, 0.45);
@@ -92,7 +92,7 @@ export class TurntableScene {
 
     const floor = new Mesh(
       new PlaneGeometry(12, 12),
-      new ShadowMaterial({ opacity: 0.38 }),
+      new ShadowMaterial({ opacity: 0.52 }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.001;
@@ -165,7 +165,7 @@ export class TurntableScene {
     for (let i = 0; i < 18; i += 1) {
       const mid = (low + high) / 2;
       this.placeCamera(mid);
-      if (this.cornersFit(corners, 0.93)) {
+      if (this.cornersFit(corners, 0.9)) {
         high = mid;
       } else {
         low = mid;
