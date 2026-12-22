@@ -111,94 +111,98 @@ export function App() {
   return (
     <FileDropzone onFile={loadFile}>
       <div className="app-shell">
-        <div>
-          <Header
-            fileName={state.fileName}
-            onChooseFile={() => {
-              fileInputRef.current?.click();
-            }}
-          />
-          <input
-            ref={fileInputRef}
-            className="visually-hidden"
-            type="file"
-            accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                loadFile(file);
-              }
-              event.target.value = "";
-            }}
-          />
-          {!state.workletAvailable ? (
-            <p className="banner-error">
-              This browser cannot run the vinyl engine. Playback needs
-              AudioWorklet over localhost or HTTPS.
-            </p>
-          ) : null}
-          {state.error ? <p className="banner-error">{state.error}</p> : null}
-        </div>
-        <main className="stage">
-          <section className="turntable-stage">
+        <div className="player-column">
+          <div>
+            <Header />
+            <input
+              ref={fileInputRef}
+              className="visually-hidden"
+              type="file"
+              accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                  loadFile(file);
+                }
+                event.target.value = "";
+              }}
+            />
+            {!state.workletAvailable ? (
+              <p className="banner-error">
+                This browser cannot run the vinyl engine. Playback needs
+                AudioWorklet over localhost or HTTPS.
+              </p>
+            ) : null}
+            {state.error ? <p className="banner-error">{state.error}</p> : null}
+          </div>
+          <main className="turntable-stage">
             <StatusIndicator state={state} />
+            <button
+              type="button"
+              className="primary-button deck-file-button"
+              onClick={() => {
+                fileInputRef.current?.click();
+              }}
+            >
+              {state.fileName ? "Replace track" : "Choose audio file"}
+            </button>
             {state.playback === "empty" ? (
               <p className="empty-hint">
                 Drop an audio file here, or choose one to load a record.
               </p>
             ) : null}
             <TurntableCanvas controller={controller} lowQuality={lowQuality} />
-          </section>
-          <aside
-            className={
-              effectsOpen ? "effects-panel effects-open" : "effects-panel"
-            }
-          >
-            <div className="effects-toolbar">
-              <h2>Sound</h2>
-              <button
-                type="button"
-                className="mobile-only"
-                onClick={() => {
-                  setEffectsOpen((open) => !open);
-                }}
-              >
-                {effectsOpen ? "Hide controls" : "Effect controls"}
-              </button>
-            </div>
-            <PresetSelector
-              preset={state.preset}
-              onPreset={(preset) => {
-                controller.setPreset(preset);
-              }}
-            />
-            <VinylControls
-              settings={state.vinylSettings}
-              onChange={(settings) => {
-                controller.setVinylSettings(settings);
-              }}
-            />
-            <label className="quality-toggle">
-              <input
-                type="checkbox"
-                checked={lowQuality}
-                onChange={(event) => {
-                  setLowQuality(event.target.checked);
-                }}
-              />
-              Low quality graphics
-            </label>
+          </main>
+          <TransportBar controller={controller} state={state} />
+        </div>
+        <aside
+          className={
+            effectsOpen ? "effects-panel effects-open" : "effects-panel"
+          }
+        >
+          <div className="effects-toolbar">
+            <h2>Sound</h2>
             <button
               type="button"
+              className="mobile-only"
               onClick={() => {
-                setHelpOpen(true);
+                setEffectsOpen((open) => !open);
               }}
             >
-              Keyboard shortcuts
+              {effectsOpen ? "Hide controls" : "Effect controls"}
             </button>
-          </aside>
-        </main>
-        <TransportBar controller={controller} state={state} />
+          </div>
+          <PresetSelector
+            preset={state.preset}
+            onPreset={(preset) => {
+              controller.setPreset(preset);
+            }}
+          />
+          <VinylControls
+            settings={state.vinylSettings}
+            onChange={(settings) => {
+              controller.setVinylSettings(settings);
+            }}
+          />
+          <label className="quality-toggle">
+            <input
+              type="checkbox"
+              checked={lowQuality}
+              onChange={(event) => {
+                setLowQuality(event.target.checked);
+              }}
+            />
+            Low quality graphics
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setHelpOpen(true);
+            }}
+          >
+            Keyboard shortcuts
+          </button>
+        </aside>
       </div>
       <KeyboardHelp
         open={helpOpen}

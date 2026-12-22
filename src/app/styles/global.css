@@ -48,7 +48,14 @@ button:disabled {
 .app-shell {
   height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  overflow: hidden;
+}
+
+.player-column {
+  display: grid;
   grid-template-rows: auto 1fr auto;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -81,13 +88,6 @@ button:disabled {
   margin: 0.2rem 0 0;
 }
 
-.stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  min-height: 0;
-  overflow: hidden;
-}
-
 .turntable-stage {
   position: relative;
   min-height: 0;
@@ -110,6 +110,13 @@ button:disabled {
   letter-spacing: 0.04em;
 }
 
+.deck-file-button {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 1;
+}
+
 .empty-hint {
   position: absolute;
   left: 1.25rem;
@@ -118,6 +125,8 @@ button:disabled {
 }
 
 .effects-panel {
+  height: 100%;
+  min-height: 0;
   border-left: 1px solid var(--line);
   background: var(--bg-elevated);
   overflow: auto;
@@ -236,11 +245,13 @@ button:disabled {
   .app-shell {
     height: auto;
     min-height: 100dvh;
+    grid-template-columns: 1fr;
     overflow: auto;
   }
 
-  .stage {
-    grid-template-columns: 1fr;
+  .player-column {
+    grid-template-rows: auto auto auto;
+    overflow: visible;
   }
 
   .turntable-canvas,
