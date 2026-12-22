@@ -1,0 +1,13 @@
+:root {
+  --bg: #16171a;
+  --bg-elevated: #1f2126;
+  --ink: #f3eadb;
+  --muted: #b7ad9e;
+  --line: #34373e;
+  --accent: #d4a054;
+  --accent-ink: #1b140c;
+  --danger: #e0a090;
+  --focus: #f0d7a4;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  font-family: "Segoe UI", "Iowan Old Style", Georgia, serif;
+}

@@ -1,0 +1,276 @@
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root,
+.dropzone {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.app-shell {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+
+.app-header,
+.transport-bar,
+.effects-panel {
+  padding: 1rem 1.25rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header h1,
+.effects-panel h2,
+.help-popover h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.privacy-note,
+.track-meta,
+.empty-hint,
+.status-label {
+  color: var(--muted);
+  margin: 0.2rem 0 0;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.turntable-stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+}
+
+.turntable-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  touch-action: none;
+}
+
+.status-label {
+  position: absolute;
+  top: 1rem;
+  left: 1.25rem;
+  z-index: 1;
+  letter-spacing: 0.04em;
+}
+
+.empty-hint {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1rem;
+  z-index: 1;
+}
+
+.effects-panel {
+  border-left: 1px solid var(--line);
+  background: var(--bg-elevated);
+  overflow: auto;
+}
+
+.effects-toolbar,
+.preset-list,
+.transport-actions,
+.speed-row,
+.volume-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.vinyl-controls,
+.preset-selector {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.vinyl-controls label,
+.volume-control label,
+.speed-row label,
+.seek-label,
+.quality-toggle {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+
+.chip-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.transport-bar {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.75rem;
+  background: var(--bg);
+}
+
+.track-name {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.banner-error {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  background: #3a2422;
+  color: var(--danger);
+}
+
+.help-popover {
+  position: fixed;
+  right: 1rem;
+  bottom: 7rem;
+  width: min(22rem, calc(100vw - 2rem));
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+  z-index: 4;
+}
+
+.dropzone-active {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.fallback-deck {
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  min-height: 28rem;
+  padding: 2rem;
+}
+
+.fallback-platter {
+  width: min(70vw, 22rem);
+  height: min(70vw, 22rem);
+  border-radius: 50%;
+  padding: 0;
+  background: #2a2c30;
+}
+
+.fallback-platter-disc {
+  display: block;
+  width: 86%;
+  height: 86%;
+  margin: 7%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #c9a36a 0 12%, transparent 13%),
+    repeating-radial-gradient(circle at center, #1a1a1a 0 3px, #111 3px 6px);
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+
+  .stage {
+    grid-template-columns: 1fr;
+  }
+
+  .turntable-canvas,
+  .fallback-deck {
+    min-height: 22rem;
+  }
+
+  .effects-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .effects-panel:not(.effects-open) .preset-selector,
+  .effects-panel:not(.effects-open) .vinyl-controls,
+  .effects-panel:not(.effects-open) .quality-toggle,
+  .effects-panel:not(.effects-open) > button {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}
